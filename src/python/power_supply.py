@@ -206,7 +206,7 @@ def lead_connection_test(power_supply):
     print('Current (mA) measured for the test is: ', current)
     
     # Turning off channel
-    power_supply.write('OUTP OFF')
+    # power_supply.write('OUTP OFF')
     
     # Checking for open circuit case
     if current >= 0.00005:

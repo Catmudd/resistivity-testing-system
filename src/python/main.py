@@ -129,10 +129,10 @@ def take_sample(bk: pyvisa.Resource, ser: serial.Serial, test_voltage: int, meas
     # time.sleep(1)
 
     VOLT_WAIT_PASS_NUM: float = 4
-    VOLT_WAIT_SEC: float = 0.1
+    VOLT_WAIT_SEC: float = 2.0
     VOLT_WAIT_MAX_SAMPLES: float = 20
-    VOLT_WAIT_DEVIANCE: float = 1
-    VOLT_WAIT_ERROR: float = 20
+    VOLT_WAIT_DEVIANCE: float = 0.05
+    VOLT_WAIT_ERROR: float = 10000000
 
     read_voltages = []
 
@@ -155,8 +155,12 @@ def take_sample(bk: pyvisa.Resource, ser: serial.Serial, test_voltage: int, meas
         # Read voltage and stick it into buffer head.
         voltage_measurement.trigger_arduino(ser)
         raw_voltage: float = voltage_measurement.read_from_UART(ser)
-        processed_voltage = voltage_measurement.process_voltage(raw_voltage)
-        read_voltages.insert(0, processed_voltage)
+        #processed_voltage = voltage_measurement.process_voltage(raw_voltage)
+        
+        print(f'\nRaw Voltage {raw_voltage}')
+        #print(f'Processed Voltage {processed_voltage}')
+        
+        read_voltages.insert(0, raw_voltage)
 
         # Catch unnacceptable voltages.
         if (not is_v_approx_n(read_voltages[0], test_voltage, VOLT_WAIT_ERROR)):
