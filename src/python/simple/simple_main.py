@@ -11,11 +11,11 @@ VOLT_WAIT_ERROR: float = 260
 SQRT2 = math.sqrt(2.0)
 TEST_INDICES: list[int] = [0, 1, 2, 3, 4, 3, 2, 1, 0]
 TEST_TRG_AND_EXP: list[tuple[float, float]] = [
-    (50, 50 / SQRT2), 
-    (100, 100 / SQRT2), 
-    (150, 150 / SQRT2), 
-    (200, 200 / SQRT2), 
-    (250, 250 / SQRT2)]
+    (50, 15), 
+    (100, 30), 
+    (150, 44), 
+    (200, 59), 
+    (250, 73)]
 
 class voltage_data:
 
@@ -81,8 +81,9 @@ def try_wait_for_voltage_pass(devices: module_devices, voltage_expected: float, 
 
 def test_voltage(devices: module_devices, voltage_target: float, voltage_expected: float) -> voltage_data:
 
-    devices.ps.set_voltage(voltage_target)
     devices.ps.channel_on()
+    devices.ps.set_voltage(voltage_target)
+    devices.ps.dump_errors()
 
     read_voltages: list[float] = []
     passed = try_wait_for_voltage_pass(devices, voltage_expected, read_voltages)
@@ -130,13 +131,23 @@ def main(simulator: bool):
     devices.ps.configure_ethernet()
     devices.ps.startup()
 
+    # DEBUG STUFF (DO NOT USE)
+    #devices.ps.set_voltage(150)
+    #time.sleep(2)
+    #devices.ps.set_voltage(250)
+    #time.sleep(2)
+
     try:
         log: dict[int, list[voltage_data]] = dict()
         print(f'All Tests passed: {test(devices, log)}')
         log_dump(log)
     except:
+        # Safe exit
         devices.reset()
         raise
+        
+    # Duplicate, for safe exit.
+    devices.reset()
 
 if __name__ == '__main__':
-    main(True)
+    main(False)

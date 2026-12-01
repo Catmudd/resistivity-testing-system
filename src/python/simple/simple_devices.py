@@ -71,7 +71,7 @@ class module_ps:
         # Do what was originally done thru the ping bash script here.
         # This just checks if it's possible to ping the module.
         cmd_conf: list = ['sudo', 'nmcli', 'con', 'up', 'Wired connection 1']
-        cmd_ping: list = ['ping', '-c', '3' '192.168.1.10']
+        cmd_ping: list = ['ping', '-c', '3', '192.168.1.10']
 
         try:
             subprocess.call(cmd_conf)
@@ -136,6 +136,10 @@ class module_ps:
 
         self.resource.write('OUTP OFF')
         print('Power supply channel OFF\n')
+        
+    def dump_errors(self):
+        print('Power supply error code: ')
+        print(self.resource.query("SYST:ERR?"))
 
     # ================================================================
     # ELECTRICAL
@@ -150,7 +154,7 @@ class module_ps:
             return
         
         # Setting up the instruction string to be sent from the RaspberryPi to the power supply
-        instruction = 'SOUR:VOLT ' + str(voltage)
+        instruction = f'SOUR:VOLT {voltage}'
         
         # Sending the instruction string over ethernet
         self.resource.write(instruction)
@@ -164,7 +168,7 @@ class module_ps:
         if (self.simulator == True):
             return self.target_voltage / 10.0
         
-        current = self.resource.query('MEAS:CURR?') * 1000
+        current = float(self.resource.query('MEAS:CURR?')) * 1000
         print('Measured current ', current, ' mA')
         return current
 
@@ -187,6 +191,7 @@ class module_adc:
         # Try to init module
         try:   
             self.serial = serial.Serial('/dev/ttyAMA0', 9600, timeout=2)
+            print("Initialized analog-to-digital converter module")
         except Exception as e:
             print("Could not initialize analog-to-digital converter module")
             raise
@@ -203,6 +208,7 @@ class module_adc:
             return
 
         # Terminal logging
+        print('--------------------------------')
         print('Requesting value from Arduino')
         
         # Formatting instruction
@@ -226,14 +232,16 @@ class module_adc:
         
         # Read line, decode, and remove whitespace
         value = self.serial.readline().decode('utf-8').strip()
-        print(f'value read: {value}')
+        print(f'value read: \"{value}\"')
         
         # Returning data if valid
         try:
             return float(value)
-        except ValueError:
-            print(f'Issue reading from UART: Invalid data received: {value}')
-            print('Completed with warning\n')
+        except ValueError as e:
+            print(f'Issue reading from UART: Invalid data received: \"{value}\"')
+            print(f'Value is of type: {type(value)}')
+            print(f'Completed with warning: {e}')
+            print('--------------------------------')
             return 0.0
 
     def close_UART_channel(self):

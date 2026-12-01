@@ -4,7 +4,7 @@ MILLIAMP_CONVERSION = 1000   # Used for Ohm's Law: R(Ohms) = 1000 * V(Volts) / I
 
 
 
-def calculate_resistance(test_voltages: list[int], measured_voltages: dict[int:list[float]], measured_currents: dict[int:list[float]]) -> dict[int:list[float]]:
+def calculate_resistance(test_voltages: list[int], measured_voltages: dict[int, list[float]], measured_currents: dict[int, list[float]]) -> dict[int, list[float]]:
     """
     Calculates the resistances at each test voltage level for the measured voltage and current. If the number of measurements\
         is uneven, it is bound by whichever measurement is less populous for each test voltage level.\n
@@ -14,11 +14,11 @@ def calculate_resistance(test_voltages: list[int], measured_voltages: dict[int:l
     :type `test_voltages`: **list [ int ]**
     :param `measured_voltages`: A dictionary with keys matching the test_voltage integer elements and with each value being a\
         list of measured voltages ordered chronologically by the time the measurement was taken.
-    :type `measured_voltages`: **dict [ int \: list [ float ] ]**
+    :type `measured_voltages`: **dict [ int, list [ float ] ]**
     :param `measured_currents`: A dictionary with keys matching the test_voltage integer elements and with each value being a\
             list of measured currents ordered chronologically by the time the measurement was taken.
-    :type `measured_currents`: **dict [ int \: list [ float ] ]**
-    :rtype: `resistance` \: *dict [ int \: list [ float ] ]*
+    :type `measured_currents`: **dict [ int, list [ float ] ]**
+    :rtype: `resistance` : *dict [ int, list [ float ] ]*
     :return: A dictionary with keys matching the test_voltage integer elements and with each value being a list of calculated\
         resistances ordered chronologically by the time the measurements were taken.
     """
@@ -53,7 +53,7 @@ def calculate_resistance(test_voltages: list[int], measured_voltages: dict[int:l
 
 
 
-def calculate_resistivity(test_voltages: list[int], resistance: dict[int:list[float]], geometry_factor: float) -> dict[int:list[float]]:
+def calculate_resistivity(test_voltages: list[int], resistance: dict[int, list[float]], geometry_factor: float) -> dict[int, list[float]]:
     """
     Calculates the resistivities at each test voltage level for the calculated resistance given a geometry factor.\n
         `resistivity = resistance * geometry_factor`
@@ -62,10 +62,10 @@ def calculate_resistivity(test_voltages: list[int], resistance: dict[int:list[fl
     :type `test_voltages`: **list [ int ]**
     :param `resistance`: A dictionary with keys matching the test_voltage integer elements and with each value being a\
         list of calculated resistances ordered chronologically by the time the measurements were taken.
-    :type `resistance`: **dict [ int \: list [ float ] ]**
+    :type `resistance`: **dict [ int, list [ float ] ]**
     :param `geometry_factor`: A value used to multiply resistance by to account for cell length and cross-section area.
     :type `geometry_factor`: **float**
-    :rtype: `resistivity` \: *dict [ int \: list [ float ] ]*
+    :rtype: `resistivity` : *dict [ int, list [ float ] ]*
     :return: A dictionary with keys matching the test_voltage integer elements and with each value being a list of calculated\
         resistivities ordered chronologically by the time the measurements were taken.
     """
@@ -100,17 +100,17 @@ def calculate_resistivity(test_voltages: list[int], resistance: dict[int:list[fl
 
 
 
-def summarize_resistivity(resistance: dict[int:list[float]], geometry_factor: float) -> float:
+def summarize_resistivity(resistance: dict[int, list[float]], geometry_factor: float) -> float:
     """
     Calculates and returns a summarized resistivity value, equal to the mean calculated resistance multiplied by the geometry factor.\n
         `geometry_factor * sum(resistances) / #resistance_measures`
 
     :param `resistance`: A dictionary with keys matching the integer test voltage levels and with each value being a\
         list of calculated resistances ordered chronologically by the time the measurements were taken.
-    :type `resistance`: **dict [ int \: list [ float ] ]**
+    :type `resistance`: **dict [ int, list [ float ] ]**
     :param `geometry_factor`: A value used to multiply resistance by to account for cell length and cross-section area.
     :type `geometry_factor`: **float**
-    :rtype: `summarized_rho` \: *float*
+    :rtype: `summarized_rho` : *float*
     :return: A summarized resistivity value, equal to the mean calculated resistance multiplied by the geometry factor.
     """
 
@@ -134,15 +134,15 @@ def summarize_resistivity(resistance: dict[int:list[float]], geometry_factor: fl
 
 
 
-def calculate_average_resistance(resistance: dict[int:list[float]]) -> float:
+def calculate_average_resistance(resistance: dict[int, list[float]]) -> float:
     """
     Calculates and returns the mean resistance from the calculated resistance values.\n
         `sum(resistances) / #resistance_measures`
 
     :param `resistance`: A dictionary with keys matching the integer test voltage levels and with each value being a\
         list of calculated resistances ordered chronologically by the time the measurements were taken.
-    :type `resistance`: **dict [ int \: list [ float ] ]**
-    :rtype: `avg_res` \: *float*
+    :type `resistance`: **dict [ int, list [ float ] ]**
+    :rtype: `avg_res` : *float*
     :return: The mean of the calculated resistance values.
     """
     
@@ -160,17 +160,17 @@ def calculate_average_resistance(resistance: dict[int:list[float]]) -> float:
 
 
 
-def calculate_standard_deviation(resistance: dict[int:list[float]], avg_res: float) -> float:
+def calculate_standard_deviation(resistance: dict[int, list[float]], avg_res: float) -> float:
     """
     Calculates and returns the standard deviation of the measured resistance values.\n
         `standard_deviation = sqrt( sum((resistance - average)^2 / (#resistance_measures - 1))) [for all resistance measures]`
 
     :param `resistance`: A dictionary with keys matching the integer test voltage levels and with each value being a\
         list of calculated resistances ordered chronologically by the time the measurements were taken.
-    :type `resistance`: **dict [ int \: list [ float ] ]**
+    :type `resistance`: **dict [ int, list [ float ] ]**
     :param `avg_res`: The mean of the calculated resistance values.
     :type `avg_res`: **float**
-    :rtype: `std_dev` \: *float*
+    :rtype: `std_dev` : *float*
     :return: The standard deviation of the measured resistance values.
     """
 
@@ -200,7 +200,7 @@ def calculate_percent_RSD(avg_res: float, std_dev: float) -> float:
     :type `avg_res`: **float**
     :param `std_dev`: The standard deviation of the measured resistance values.
     :type `std_dev`: **float**
-    :rtype: `rsd_pct` \: *float*
+    :rtype: `rsd_pct` : *float*
     :return: The percent RSD for the calculated resistance values.
     """
 
